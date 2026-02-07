@@ -2,10 +2,19 @@ import os
 
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP(
-    "MCP Server",
-    port=os.environ["MCP_SERVER_PORT"],
-)
+# 根据传输协议类型决定初始化参数
+transport = os.environ.get("MCP_TRANSPORT", "sse")
+
+if transport == "sse":
+    # SSE模式需要port
+    port = int(os.environ.get("MCP_SERVER_PORT", "8000"))
+    mcp = FastMCP(
+        "MCP Server",
+        port=port,
+    )
+else:
+    # stdio模式不需要port
+    mcp = FastMCP("MCP Server")
 
 
 @mcp.tool()
